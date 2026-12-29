@@ -27,7 +27,24 @@ button{transition:background .16s,border-color .16s,box-shadow .16s}button:focus
 @media(max-width:1020px){#sim{top:71px;right:10px}}
 @media(max-width:780px){header{height:52px}main{height:calc(100dvh - 52px)}aside{width:100%;height:42%}article{padding:13px}nav{padding:4px 8px}#cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#cards span{font-size:11px}.chips{margin:7px 0}#sim{top:51px;font-size:11px;padding:7px}#detail{height:90px}}
 </style>
-<header><svg width="32" height="34" viewBox="0 0 32 34" fill="#126c58"><path d="M1 8L16 0 31 8 16 16ZM1 11L14 18V33L1 26ZM18 18L31 11V17L23 21V24L31 20V26L18 33Z"/></svg><strong>Ruang</strong><span>Studio Pejabat</span><div style="flex:1"></div><button id=undo title=Undur onclick="historyMove(0)">↶</button><button id=redo title=Ulang onclick="historyMove(1)">↷</button><button onclick="fileIn.click()">Buka</button><input type=file hidden style="display:none" id=fileIn accept=".json"><button onclick="openStudio()">Eksport</button><button class=prime onclick="save()">Simpan</button></header>
+<style>
+body:not(.editing) :is(aside,#undo,#redo){display:none}
+#editToggle{border-color:#126c58;color:#126c58;font-weight:bold;min-width:55px}
+.editing #editToggle{background:#126c58;color:white}
+#stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage button{touch-action:manipulation}
+#pad button{touch-action:none}
+@media(pointer:coarse),(max-width:780px){
+#stage .zoom button,#pad button{min-width:40px;min-height:40px}
+#focusRoom{height:44px;max-width:40%}
+#stage #modes button{min-height:36px;padding:6px 8px}
+#stage #sim{top:60px}
+header button{min-height:36px}
+}
+@media(max-width:480px){.editing header strong{display:none}#stage #modes{max-width:98%}}
+@media(max-width:355px){header svg{display:none}header button{padding:6px 4px}#editToggle{min-width:44px}}
+@media(max-height:500px) and (orientation:landscape){main{flex-direction:row}aside{width:36%;height:100%}#stage #sim{top:60px}}
+</style><header><svg width="32" height="34" viewBox="0 0 32 34" fill="#126c58"><path d="M1 8L16 0 31 8 16 16ZM1 11L14 18V33L1 26ZM18 18L31 11V17L23 21V24L31 20V26L18 33Z"/></svg><strong>Ruang</strong><span>Studio Pejabat</span><div style="flex:1"></div><button id=editToggle aria-pressed="false" onclick="toggleEditing()">Edit</button><button id=undo title=Undur onclick="historyMove(0)">↶</button><button id=redo title=Ulang onclick="historyMove(1)">↷</button><button onclick="fileIn.click()">Buka</button><input type=file hidden style="display:none" id=fileIn accept=".json"><button onclick="openStudio()">Eksport</button><button class=prime onclick="save()">Simpan</button></header>
 <main><aside><nav id=tabs></nav><article id=panel></article><footer id=area></footer></aside><section id=stage><div class=bar id=modes></div><select id=focusRoom onchange="focusAt(+this.value);ui()"><option value=0>Semua ruang</option><option value=1>Teknikal</option><option value=-1>Management</option><option value=2>Pantri</option><option value=3>Tandas 1</option><option value=4>Tandas 2</option><option value=5>Bilik</option><option value=6>Koridor</option><option value=7>Tangga turun</option></select><div class="bar zoom"><button onclick="zoomBy(.84)">−</button><button onclick="focusAt(+focusRoom.value)">Pusat</button><button onclick="zoomBy(1.19)">＋</button></div><button id=sim onclick="running=!running;ui()"></button><div id=tip></div><div id=note></div><div id=pad hidden><div class=row><button data-key=a>←</button><button data-key=w>↑</button><button data-key=s>↓</button><button data-key=d>→</button></div></div></section></main>
 <style>
 #studio{width:min(940px,96vw);max-height:94dvh;box-sizing:border-box;padding:20px;border:0;border-radius:18px;color:#17382f;box-shadow:0 18px 70px #061f2544}
@@ -428,10 +445,10 @@ return '<h4>Ruang tambahan · anggaran</h4>'+field('Lebar pantri (m)','panW',s,2
 let original=copy(s);original.type=0
 // Saved office layout for new sessions
 s={"shift":0,"w":3.6,"t":5.4,"g":5.4,"h":2.8,"mw":3.6,"mh":2.8,"doorH":2.1336,"type":3,"gap":1,"off":0,"open":0,"a":"#f2dcb0","b":"#ecab32","wall":"#f1ede6","floor":"#887f78","mat":0,"items":[{"k":19,"x":-1.425,"z":2.7,"r":90,"w":1.8,"d":0.75,"h":0.75,"c":"#f1eae1","y":0,"m":0},{"k":19,"x":-1.425,"z":4.5,"r":90,"w":1.8,"d":0.75,"h":0.75,"c":"#f1eae1","y":0,"m":0},{"k":2,"x":-1.15,"z":2.52,"r":270,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":2,"x":-1.09,"z":4.14,"r":270,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":2,"x":-1.11,"z":4.97,"r":270,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":19,"x":1.425,"z":2.1,"r":-90,"w":1.8,"d":0.75,"h":0.75,"c":"#f1eae1","y":0,"m":0},{"k":19,"x":1.4,"z":2.96,"r":-90,"w":1.8,"d":0.75,"h":0.75,"c":"#f1eae1","y":0,"m":0},{"k":2,"x":1.08,"z":1.63,"r":90,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":2,"x":1.1,"z":2.57,"r":90,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":2,"x":1.15,"z":3.38,"r":90,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":2,"x":1.11,"z":4.36,"r":90,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":20,"x":1.2,"z":5.1,"r":180,"w":1.2,"d":0.6,"h":0.75,"c":"#f1eae1","y":0,"m":0},{"k":21,"x":-1.53,"z":-0.76,"r":90,"w":0.72,"d":0.54,"h":1.16,"c":"#637780","y":0,"m":0},{"k":19,"x":1.43,"z":-4.47,"r":270,"w":1.8,"d":0.75,"h":0.75,"c":"#f1eae1","y":0,"m":0},{"k":20,"x":1.51,"z":-2.97,"r":90,"w":1.2,"d":0.6,"h":0.75,"c":"#f1eae1","y":0,"m":0},{"k":20,"x":1.51,"z":-1.77,"r":90,"w":1.2,"d":0.6,"h":0.75,"c":"#f1eae1","y":0,"m":0},{"k":20,"x":-0.94,"z":-4.78,"r":270,"w":1.2,"d":0.6,"h":0.75,"c":"#f1eae1","y":0,"m":0},{"k":2,"x":-1.45,"z":-4.76,"r":90,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":67,"x":-0.95,"z":-4.48,"r":270,"w":0.36,"d":0.28,"h":0.26,"c":"#697582","y":0.75,"m":0},{"k":15,"x":-0.93,"z":-4.99,"r":270,"w":0.54,"d":0.19,"h":0.47,"c":"#1e334b","y":0.75,"m":0},{"k":2,"x":1.1,"z":-4.9,"r":90,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":2,"x":1.11,"z":-4.08,"r":90,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":2,"x":1.23,"z":-2.95,"r":90,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":2,"x":1.26,"z":-1.83,"r":90,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":52,"x":-1.18,"z":0.1,"r":0,"w":1.2192,"d":0.052,"h":0.9144,"c":"#f4f7f6","y":0.96,"m":0},{"k":12,"x":-1.5,"z":-2.76,"r":90,"w":1.75,"d":0.5,"h":1.88,"c":"#fbfcfd","y":0,"m":0},{"k":8,"x":-1.69,"z":1.52,"r":90,"w":0.5,"d":0.2,"h":0.8,"c":"#474348","y":0,"m":0},{"k":8,"x":-0.84,"z":-0.17,"r":180,"w":0.5,"d":0.2,"h":1.18,"c":"#474348","y":0,"m":0},{"k":76,"x":0.09000000000000008,"z":-8.47,"r":90,"w":2.32,"d":0.84,"h":0.76,"c":"#147251","y":0,"m":0},{"k":77,"x":-0.5249999999999999,"z":-8.49,"r":90,"w":2.15,"d":0.31,"h":0.45,"c":"#136347","y":0,"m":0},{"k":77,"x":0.7050000000000001,"z":-8.49,"r":90,"w":2.15,"d":0.31,"h":0.45,"c":"#136347","y":0,"m":0},{"k":3,"x":0.09000000000000008,"z":-6.96,"r":180,"w":0.46,"d":0.49,"h":0.85,"c":"#25334a","y":0,"m":0},{"k":3,"x":0.82,"z":-9.61,"r":-90,"w":0.46,"d":0.49,"h":0.85,"c":"#ece7db","y":0,"m":0},{"k":70,"x":-1.4100000000000001,"z":-9.24,"r":90,"w":0.48,"d":0.45,"h":1.4,"c":"#454142","y":0,"m":0},{"k":58,"x":-1.393,"z":-5.880000000000001,"r":90,"w":0.7,"d":0.585,"h":1.5,"c":"#e6e6dd","y":0,"m":0},{"k":86,"x":-1.44,"z":-6.718,"r":90,"w":0.81,"d":0.49,"h":1.4,"c":"#567975","y":0,"m":0},{"k":27,"x":4.125,"z":-9.5684,"r":-90,"w":0.43,"d":0.68,"h":0.86,"c":"#f0eee6","y":0,"m":0},{"k":88,"x":3.59,"z":-9.5684,"r":0,"w":0.38,"d":0.25,"h":0.16,"c":"#292828","y":0,"m":0},{"k":83,"x":3.06,"z":-9.07,"r":0,"w":0.33,"d":0.33,"h":0.36,"c":"#af2434","y":0,"m":0},{"k":84,"x":4.195,"z":-8.455,"r":-90,"w":0.57,"d":0.58,"h":0.65,"c":"#efddbc","y":0,"m":0},{"k":85,"x":3.09,"z":-8.579,"r":0,"w":0.44,"d":0.32,"h":0.82,"c":"#fff8eb","y":0,"m":0},{"k":65,"x":2.59,"z":-7.105,"r":0,"w":0.36,"d":0.36,"h":0.58,"c":"#222627","y":0,"m":0},{"k":87,"x":3.15,"z":-7.147,"r":0,"w":0.44,"d":0.34,"h":0.88,"c":"#303537","y":0,"m":0},{"k":83,"x":1.48,"z":-9.985,"r":0,"w":0.26,"d":0.26,"h":0.25,"c":"#20a0a4","y":0,"m":0},{"k":82,"x":4.43,"z":-1.65,"r":-90,"w":0.2,"d":0.19,"h":0.65,"c":"#b52c24","y":0.83,"m":0},{"k":80,"x":0.61,"z":7.960000000000001,"r":0,"w":2.32,"d":2.15,"h":0.018,"c":"#4e783c","y":0,"m":0},{"k":1,"x":0.3,"z":7.960000000000001,"r":90,"w":1.8,"d":0.61,"h":0.75,"c":"#413d3d","y":0,"m":0},{"k":1,"x":0.9199999999999999,"z":7.960000000000001,"r":90,"w":1.8,"d":0.61,"h":0.75,"c":"#413d3d","y":0,"m":0},{"k":2,"x":1.63,"z":7.5,"r":-90,"w":0.56,"d":0.56,"h":1.06,"c":"#303840","y":0,"m":0},{"k":3,"x":1.63,"z":8.42,"r":-90,"w":0.46,"d":0.49,"h":0.85,"c":"#292b2a","y":0,"m":0},{"k":3,"x":-0.38,"z":8.120000000000001,"r":90,"w":0.46,"d":0.49,"h":0.85,"c":"#24272a","y":0,"m":0},{"k":78,"x":3.96,"z":9.74,"r":180,"w":0.96,"d":0.51,"h":1.65,"c":"#a04761","y":0,"m":0},{"k":81,"x":3.44,"z":8.91,"r":0,"w":1.41,"d":0.5,"h":0.92,"c":"#784f37","y":0,"m":0},{"k":79,"x":-0.73,"z":10.21,"r":90,"w":1.02,"d":2.02,"h":1,"c":"#805387","y":0,"m":0},{"k":56,"x":-1.59,"z":7.92,"r":90,"w":1.46,"d":0.24,"h":0.33,"c":"#f6f7f6","y":2.1,"m":0},{"k":41,"x":-1.47,"z":9.09,"r":90,"w":0.43,"d":0.34,"h":0.32,"c":"#bd9361","y":0,"m":0},{"k":55,"x":-1.6680000000000001,"z":1.4040000000000001,"r":90,"w":1,"d":0.24,"h":0.32,"c":"#b58961","y":1.38,"m":0},{"k":89,"x":1.45,"z":9.34,"r":0,"w":6.4001,"d":0.1,"h":2.4669999999999996,"c":"#293e69","y":0.028,"m":0,"opening":0,"role":"rasuk"},{"k":89,"x":0.9950000000000002,"z":10.776,"r":0,"w":4.550000000000001,"d":0.1,"h":2.5759999999999996,"c":"#293e69","y":0.028,"m":0,"opening":12,"role":"tingkap"},{"k":89,"x":-0.29000000000000004,"z":-10.077,"r":0,"w":2.2348,"d":0.1,"h":1.92,"c":"#541e32","y":0.62,"m":0,"opening":18,"role":"pantri"},{"k":90,"x":0.9950000000000002,"z":10.879999999999999,"r":0,"w":4.550000000000001,"d":0.04,"h":2.492,"c":"#faf8f0","y":0.06,"m":0,"role":"","opening":0},{"k":90,"x":-0.29000000000000004,"z":-10.178,"r":0,"w":2.2348,"d":0.04,"h":1.92,"c":"#faf8f0","y":0.62,"m":0,"role":"","opening":0},{"k":24,"x":3.97,"z":10.479999999999999,"r":0,"w":1.22,"d":0.94,"h":2.8,"c":"#eeeae0","y":0,"m":0,"role":"sisi","opening":0},{"k":91,"x":3.19,"z":-2.322,"r":0,"w":1.28,"d":1.28,"h":0.36,"c":"#d6c8ae","y":2.44,"m":0,"role":"","opening":0},{"k":93,"x":4.455,"z":-2.82,"r":-90,"w":2.64,"d":0.064,"h":0.32,"c":"#a2a6a5","y":0.062,"m":0,"role":"","opening":0},{"k":94,"x":4.476,"z":-2.61,"r":-90,"w":1.17,"d":0.05,"h":0.49,"c":"#aa966f","y":1.625,"m":0,"role":"","opening":0},{"k":92,"x":1.909,"z":-1.26,"r":90,"w":0.219,"d":0.009,"h":0.278,"c":"#ffffff","y":1.031,"m":0,"role":"","opening":0},{"k":92,"x":1.909,"z":-1.26,"r":90,"w":0.219,"d":0.009,"h":0.278,"c":"#ffffff","y":1.339,"m":0,"role":"","opening":0},{"k":92,"x":1.909,"z":-1.26,"r":90,"w":0.219,"d":0.009,"h":0.278,"c":"#ffffff","y":1.6469999999999998,"m":0,"role":"","opening":0},{"k":92,"x":1.909,"z":-1.51,"r":90,"w":0.219,"d":0.009,"h":0.278,"c":"#ffffff","y":1.031,"m":0,"role":"","opening":0},{"k":92,"x":1.909,"z":-1.51,"r":90,"w":0.219,"d":0.009,"h":0.278,"c":"#ffffff","y":1.339,"m":0,"role":"","opening":0},{"k":92,"x":1.909,"z":-1.51,"r":90,"w":0.219,"d":0.009,"h":0.278,"c":"#ffffff","y":1.6469999999999998,"m":0,"role":"","opening":0},{"k":99,"x":3.237,"z":-2.511,"r":0,"w":2.35,"d":4.752000000000001,"h":0.012,"c":"#b6a99f","y":0.003,"m":0,"role":"","opening":0},{"k":99,"x":3.06,"z":0.6,"r":0,"w":2.35,"d":1.2600000000000007,"h":0.012,"c":"#b6a99f","y":0.003,"m":0,"role":"","opening":0},{"k":10,"x":-0.29000000000000004,"z":-5.930000000000001,"r":0,"w":3.02,"d":1.04,"h":0.013,"c":"#312e2b","y":0.002,"m":0,"role":"","opening":0},{"k":10,"x":2.08,"z":-9.54,"r":0,"w":0.54,"d":0.72,"h":0.013,"c":"#6c2a26","y":0.002,"m":0,"role":"","opening":0},{"k":23,"x":2.08,"z":-9.54,"r":0,"w":0.42,"d":0.58,"h":0.009,"c":"#c7a06c","y":0.015,"m":0,"role":"","opening":0},{"k":95,"x":3.19,"z":-0.972,"r":0,"w":1.17,"d":0.136,"h":0.072,"c":"#fffce6","y":2.714,"m":0,"role":"","opening":0},{"k":90,"x":4.495,"z":-9.54,"r":-90,"w":0.9372,"d":0.034,"h":0.41,"c":"#faf8f0","y":1.975,"m":0,"role":"","opening":0},{"k":24,"x":-1.718,"z":-6.5200000000000005,"r":90,"w":0.75,"d":0.018,"h":0.5,"c":"#4f94ba","y":1.015,"m":0,"role":"","opening":0},{"k":10,"x":2.08,"z":-8.120000000000001,"r":0,"w":0.54,"d":0.72,"h":0.013,"c":"#6c2a26","y":0.002,"m":0,"role":"","opening":0},{"k":23,"x":2.08,"z":-8.120000000000001,"r":0,"w":0.42,"d":0.58,"h":0.009,"c":"#c7a06c","y":0.015,"m":0,"role":"","opening":0},{"k":95,"x":3.19,"z":-3.942,"r":0,"w":1.17,"d":0.136,"h":0.072,"c":"#fffce6","y":2.714,"m":0,"role":"","opening":0},{"k":90,"x":4.495,"z":-8.120000000000001,"r":-90,"w":0.9372,"d":0.034,"h":0.41,"c":"#faf8f0","y":1.975,"m":0,"role":"","opening":0},{"k":24,"x":-1.718,"z":-7.465000000000001,"r":90,"w":0.75,"d":0.018,"h":0.5,"c":"#4f94ba","y":1.015,"m":0,"role":"","opening":0},{"k":96,"x":4.3497,"z":5.5600000000000005,"r":0,"w":0.28059999999999996,"d":1.27,"h":0.65,"c":"#bb8a53","y":-2.55,"m":0,"role":"kasut","opening":0},{"k":97,"x":1.3900000000000001,"z":9.399999999999999,"r":0,"w":6.38,"d":0.27,"h":0.276,"c":"#fcfaf4","y":2.524,"m":0,"role":"","opening":0},{"k":97,"x":3.19,"z":1.2600000000000007,"r":0,"w":2.7800000000000002,"d":0.19,"h":0.31,"c":"#c24974","y":2.4899999999999998,"m":0,"role":"","opening":0},{"k":97,"x":3.19,"z":0,"r":0,"w":2.7800000000000002,"d":0.18,"h":0.28,"c":"#eed5a6","y":2.5199999999999996,"m":0,"role":"","opening":0},{"k":56,"x":-1.685,"z":-2.7,"r":90,"w":1.08,"d":0.22,"h":0.33,"c":"#f6f7f6","y":2.2649999999999997,"m":0,"role":"","opening":0},{"k":98,"x":-1.78,"z":-1.35,"r":90,"w":0.15,"d":0.036,"h":0.09,"c":"#fcfaf4","y":1.195,"m":0,"role":"","opening":0},{"k":95,"x":0,"z":-1.35,"r":0,"w":1.25,"d":0.2,"h":0.09,"c":"#fffce6","y":2.695,"m":0,"role":"","opening":0},{"k":95,"x":-0.20499999999999985,"z":6.7875000000000005,"r":0,"w":1.13,"d":0.15,"h":0.085,"c":"#fffce6","y":2.707,"m":0,"role":"","opening":0},{"k":98,"x":-1.78,"z":-4.050000000000001,"r":90,"w":0.15,"d":0.036,"h":0.09,"c":"#fcfaf4","y":1.195,"m":0,"role":"","opening":0},{"k":95,"x":0,"z":-4.050000000000001,"r":0,"w":1.25,"d":0.2,"h":0.09,"c":"#fffce6","y":2.695,"m":0,"role":"","opening":0},{"k":95,"x":-0.20499999999999985,"z":9.5625,"r":0,"w":1.13,"d":0.15,"h":0.085,"c":"#fffce6","y":2.707,"m":0,"role":"","opening":0},{"k":56,"x":-1.685,"z":2.7,"r":90,"w":1.08,"d":0.22,"h":0.33,"c":"#f6f7f6","y":2.2649999999999997,"m":0,"role":"","opening":0},{"k":98,"x":-1.78,"z":1.35,"r":90,"w":0.15,"d":0.036,"h":0.09,"c":"#fcfaf4","y":1.195,"m":0,"role":"","opening":0},{"k":95,"x":0,"z":1.35,"r":0,"w":1.25,"d":0.2,"h":0.09,"c":"#fffce6","y":2.695,"m":0,"role":"","opening":0},{"k":95,"x":2.9850000000000003,"z":6.7875000000000005,"r":0,"w":1.13,"d":0.15,"h":0.085,"c":"#fffce6","y":2.707,"m":0,"role":"","opening":0},{"k":98,"x":-1.78,"z":4.050000000000001,"r":90,"w":0.15,"d":0.036,"h":0.09,"c":"#fcfaf4","y":1.195,"m":0,"role":"","opening":0},{"k":95,"x":0,"z":4.050000000000001,"r":0,"w":1.25,"d":0.2,"h":0.09,"c":"#fffce6","y":2.695,"m":0,"role":"","opening":0},{"k":95,"x":2.9850000000000003,"z":9.5625,"r":0,"w":1.13,"d":0.15,"h":0.085,"c":"#fffce6","y":2.707,"m":0,"role":"","opening":0},{"k":95,"x":-0.29000000000000004,"z":-7.825,"r":0,"w":1.15,"d":0.14,"h":0.055,"c":"#fffce6","y":2.7399999999999998,"m":0,"role":"","opening":0},{"k":95,"x":3.51,"z":-9.54,"r":0,"w":0.82,"d":0.14,"h":0.055,"c":"#fffce6","y":2.7399999999999998,"m":0,"role":"","opening":0},{"k":95,"x":3.51,"z":-8.120000000000001,"r":0,"w":0.82,"d":0.14,"h":0.055,"c":"#fffce6","y":2.7399999999999998,"m":0,"role":"","opening":0},{"k":95,"x":1.3900000000000001,"z":8.175,"r":0,"w":1.15,"d":0.14,"h":0.055,"c":"#fffce6","y":2.7399999999999998,"m":0,"role":"","opening":0},{"k":95,"x":2.615,"z":2.7,"r":0,"w":1.15,"d":0.14,"h":0.055,"c":"#fffce6","y":2.7399999999999998,"m":0,"role":"","opening":0}],"staff":[{"x":0.01,"z":3.1,"f":false,"task":3,"c":"#286f93","scarf":"#bca6d4"},{"x":-0.12,"z":1.5,"f":true,"task":3,"c":"#ae5665","scarf":"#f5ceb7"},{"x":0.51,"z":-1.55,"f":false,"task":3,"c":"#437964","scarf":"#bca6d4"},{"x":-0.4,"z":-3.38,"f":true,"task":3,"c":"#795698","scarf":"#bca6d4"}],"passage":2.78,"pantry":4.85,"panW":3.02,"wcW":2.14,"wcD":1.42,"extra":5.55,"stairW":1.15,"returnW":1.22,"returnD":0.94,"railOpen":100,"winOpen":12,"cloth":"#293e69","railPos":1.55,"layoutVersion":11};
-let before=false,mode=1,tab=2,id=-1,stacks=[[],[]],timer
+let editing=false,before=false,mode=1,tab=2,id=-1,stacks=[[],[]],timer
 function msg(t){note.textContent=t;clearTimeout(timer);timer=setTimeout(()=>note.textContent='',2800)}
 function checkpoint(){stacks[0].push(copy(s));if(stacks[0].length>60)stacks[0].shift();stacks[1]=[]}
-function historyMove(i){if(before||!stacks[i].length)return;stacks[1-i].push(s);s=stacks[i].pop();id=-1;focusAt(0);refresh()}
+function historyMove(i){if(!editing||before||!stacks[i].length)return;stacks[1-i].push(s);s=stacks[i].pop();id=-1;focusAt(0);refresh()}
 const R=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true}),cv=R.domElement
 stage.prepend(cv);R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.autoUpdate=false;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
 let scene=new T.Scene(),world=new T.Group(),ceil,outer=[],objects=[],highlight,divider,cam=new T.OrthographicCamera(),eye=new T.PerspectiveCamera(73,1,.025,80),target=new T.Vector3(),angle=1.02,pitch=.88,zoom=1,yaw=0,look=0
@@ -727,14 +744,14 @@ function focusAt(v){
 let q=data(),e=footprint(q),p=centre(q,v)
 focusRoom.value=v;zoom=!v?1:Math.abs(v)===1?2.3:v===6?1.48:v===7?2.7:v===3||v===4?4:2.4
 angle=1.02;pitch=.88;target.set(v?p.x:e.R-e.span/2,mode===1?0:.84,v?p.z:e.mid)
-eye.position.set(v===7?p.x:v?p.x:0,1.58,v===7?e.J-.5:v?p.z:q.t-.9)
+eye.fov=73;eye.position.set(v===7?p.x:v?p.x:0,1.58,v===7?e.J-.5:v?p.z:q.t-.9)
 yaw=v===7?pi:v===3||v===4?-pi/2:v<0?pi:0;look=v===7?-.63:-.11
 if(v===2){eye.position.set(e.P-.37,1.58,-q.g-.62);yaw=.48;look=-.23;zoom=3.1}
 if(v===5){eye.position.set((e.X+e.S)/2,1.58,q.t+.76);yaw=pi-.39;look=-.24;zoom=2.55}
 if(v===6){eye.position.set((e.M+e.R)/2,1.58,e.J-.37);yaw=0;look=-.1}
 if(v===3||v===4){eye.position.x=e.F-.28;look=-.4}
 draw()}
-function zoomBy(f){if(mode===2){eye.fov=clamp(eye.fov/f,40,100)}else zoom=clamp(zoom*f,.4,6);draw()}
+function zoomBy(f){if(mode===2){eye.fov=clamp(eye.fov/f,35,105)}else zoom=clamp(zoom*f,.4,16);draw()}
 new ResizeObserver(()=>{R.setSize(stage.clientWidth,stage.clientHeight);draw()}).observe(stage)
 const types=['Dinding asal','Kaca gelongsor','Kaca kabur','Langsir','Pintu kayu','Ruang terbuka']
 function icon(i){let fill=['#edeee9','#abd9df','#d4e8ea','#598981','#c8976a','none'][i];return '<svg viewBox="0 0 80 50" stroke="#425957" stroke-width="1.4" fill="'+fill+'"><path d="M4 46H76M10 46V5H70V46" fill="none"/>'+(i===0?'<path d="M11 6H69V45H11Z"/><rect x="21" y="15" width="38" height="19" fill="white"/>':i===3?'<path d="M11 7H36L21 45H11ZM69 7H44L59 45H69Z"/><path d="M21 8L15 44M59 8L65 44"/>':i===5?'<path d="M26 26H54M33 20L26 26L33 32M47 20L54 26L47 32" fill="none"/>':'<path d="M13 8H33V45H13ZM47 8H67V45H47Z"/><path d="M29 24V31M51 24V31"/><path stroke="white" d="M17 23L25 14M55 23L63 14"/>')+'</svg>'}
@@ -856,11 +873,27 @@ return '<h4>Langsir dan dinding</h4><div style="display:grid;gap:5px">'+buttons+
 function fabricControls(o){
 return '<p>Panjang mengikut rel. Lebar menentukan ketebalan lipatan. Tinggi diukur dari bawah langsir ke atas rel.</p><label>Bukaan <strong>'+o.opening+'%</strong></label><input type="range" aria-label="Bukaan langsir" style="width:100%;accent-color:#126858" min="0" max="100" value="'+o.opening+'" oninput="this.previousElementSibling.lastElementChild.textContent=this.value+&quot;%&quot;" onchange="changeVal(&quot;opening&quot;,this,true)"><div class=row>'+btn('Tutup','changeVal(&quot;opening&quot;,{value:0,min:0,max:100,dataset:{}},true)')+btn('Buka','changeVal(&quot;opening&quot;,{value:100,min:0,max:100,dataset:{}},true)')+'</div>'}
 function rooms(){return '<h2>Lawatan 3D</h2><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:12px 0 20px">'+[1,-1,6,7,2,5,3,4].map(v=>btn(zones(s)[v][4],'tour('+v+')',mode===2&&+focusRoom.value===v)).join('')+'<button style="grid-column:1/-1" onclick="landingView()">Pelantar & rak kasut</button></div><hr>'}
+function toggleEditing(){
+ cancelGesture()
+ editing=!editing
+ before=false;placing=false;sketch=false;id=-1
+ document.body.classList.toggle('editing',editing)
+ editToggle.textContent=editing?'Siap':'Edit'
+ editToggle.setAttribute('aria-pressed',String(editing))
+ refresh()
+ msg(editing?'Mod edit aktif':'Item dikunci')
+}
 function ui(){if(tab!==1||mode!==1||before||id>=0)sketch=false;cv.style.cursor=sketch?"crosshair":"";
 undo.disabled=before||!stacks[0].length;redo.disabled=before||!stacks[1].length
 tabs.innerHTML=['Pembahagi','Katalog','Bilik','Watak'].map((x,i)=>btn(x,'before=false;clearSelected();tab='+i+';refresh();panel.scrollTop=0',i===tab&&!before)).join('')
-modes.innerHTML=['3D','Pelan 2D','Berjalan'].map((x,i)=>btn(x,'setMode('+i+')',i===mode)).join('')+btn(before?'Kembali ke reka bentuk':'Sebelum','before=!before;clearSelected();refresh()',before)
+modes.innerHTML=['3D','Pelan 2D','Berjalan'].map((x,i)=>btn(x,'setMode('+i+')',i===mode)).join('')+btn(before?'Kembali':'Sebelum','before=!before;clearSelected();refresh()',before)
 pad.hidden=mode!==2;tip.textContent=mode===2?'WASD untuk bergerak  ·  Seret untuk melihat':mode===1?'Seret objek untuk alih  ·  Skrol untuk zum':'Seret untuk putar  ·  Klik objek untuk edit  ·  Skrol untuk zum'
+if(!editing){
+ panel.replaceChildren()
+ sim.textContent=running?'Ⅱ Jeda':'▷ Main';sim.hidden=before
+ if(mode!==2)tip.textContent=mode===1?'Seret untuk alih · Skrol untuk zum':'Seret untuk putar · Shift + seret untuk alih'
+ return
+}
 let o=s.items[id],f=(n,k,a,b,st)=>field(n,k,o,a,b,st),color=(n,k,obj=s)=>field(n,k,obj,0,0,0,'color')
 if(before)panel.innerHTML='<h2>Susunan asal</h2><p>Anggaran daripada foto dengan dinding papan putih dikekalkan. Perubahan anda masih disimpan dalam sesi ini.</p>'+btn('Kembali ke reka bentuk','before=false;refresh()',true)
 else if(tab===3)panel.innerHTML=staffUI()
@@ -875,22 +908,79 @@ let ray=new T.Raycaster(),drag=null,keys={},plane=new T.Plane(new T.Vector3(0,1,
 function point(e){let r=cv.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam);return ray.ray.intersectPlane(plane,new T.Vector3())}
 cv.oncontextmenu=e=>e.preventDefault()
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);let x=e.clientX,y=e.clientY,p=point(e),i=-1
-if(sketch&&p&&!e.button){drag={paint:true,p:snapFloor(p)};return}
-if(placing&&!before&&tab===3&&mode===1&&s.staff[chosen]&&p){if(!free(p.x,p.z))return msg('Pilih ruang kosong');checkpoint();Object.assign(s.staff[chosen],{x:p.x,z:p.z});placing=false;refresh();return}
+if(editing&&sketch&&p&&!e.button){drag={paint:true,p:snapFloor(p)};return}
+if(editing&&placing&&!before&&tab===3&&mode===1&&s.staff[chosen]&&p){if(!free(p.x,p.z))return msg('Pilih ruang kosong');checkpoint();Object.assign(s.staff[chosen],{x:p.x,z:p.z});placing=false;refresh();return}
 placing=false
-if(!before&&!e.button&&!e.shiftKey){if(mode===2)ray.setFromCamera({x:2*(x-cv.getBoundingClientRect().left)/cv.clientWidth-1,y:1-2*(y-cv.getBoundingClientRect().top)/cv.clientHeight},eye);let hit=ray.intersectObjects(objects.filter(g=>g.visible),true)[0]?.object;if(hit){while(hit.parent!==world)hit=hit.parent;i=objects.indexOf(hit)}}
-if(mode===1&&!before&&s.type>0&&s.type!==5&&p&&!e.button&&!e.shiftKey&&Math.abs(p.z-s.shift)<.2&&Math.abs(p.x-s.off)<s.gap/2+.05){if(tab!==0){tab=0;id=-1;refresh()}drag={wall:true,offset:p.x-s.off};return}
+if(editing&&!before&&!e.button&&!e.shiftKey){if(mode===2)ray.setFromCamera({x:2*(x-cv.getBoundingClientRect().left)/cv.clientWidth-1,y:1-2*(y-cv.getBoundingClientRect().top)/cv.clientHeight},eye);let hit=ray.intersectObjects(objects.filter(g=>g.visible),true)[0]?.object;if(hit){while(hit.parent!==world)hit=hit.parent;i=objects.indexOf(hit)}}
+if(editing&&mode===1&&!before&&s.type>0&&s.type!==5&&p&&!e.button&&!e.shiftKey&&Math.abs(p.z-s.shift)<.2&&Math.abs(p.x-s.off)<s.gap/2+.05){if(tab!==0){tab=0;id=-1;refresh()}drag={wall:true,offset:p.x-s.off};return}
 drag={x,y,p,i,old:i>=0?copy(s.items[i]):null,pan:e.button||e.shiftKey||mode===1,moved:false}}
-cv.onpointermove=e=>{if(!drag)return;if(drag.paint)return paintWall(e);if(drag.wall){if(!drag.moved)checkpoint();drag.moved=true;moveDoor(point(e).x-drag.offset);return}let a=drag,dx=e.clientX-a.x,dy=e.clientY-a.y;if(!a.moved&&Math.hypot(dx,dy)<4)return
+cv.onpointermove=e=>{if(!drag)return;if(drag.paint)return paintWall(e);if(drag.wall){if(!drag.moved)checkpoint();drag.moved=true;moveDoor(point(e).x-drag.offset);return}let a=drag,dx=e.clientX-a.x,dy=e.clientY-a.y;if(!a.moved&&Math.hypot(dx,dy)<(e.pointerType==='touch'?9:4))return
 if(mode!==2&&!a.moved&&a.i>=0){checkpoint();selectItem(a.i)}a.moved=true;a.x=e.clientX;a.y=e.clientY
 if(mode===2){yaw-=dx*.005;look=clamp(look-dy*.005,-1.48,1.48)}
 else if(a.i>=0&&a.p){let v=point(e).sub(a.p),o=s.items[a.i];o.z=clamp(Math.round((a.old.z+v.z)*100)/100,layout.N,layout.B);let half=(o.z<0?s.mw:s.w)/2;o.x=clamp(Math.round((a.old.x+v.x)*100)/100,-half,layout.R);objects[a.i].position.set(o.x,o.y,o.z);highlight.update();R.shadowMap.needsUpdate=true}
 else if(a.pan&&a.p)target.add(a.p.clone().sub(point(e)))
 else{angle-=dx*.008;pitch=clamp(pitch+dy*.007,.15,1.54)}draw()}
 cv.onpointerup=e=>{if(!drag)return;if(drag.paint){paintWall(e);return finishWall(false)}if(drag.wall){drag=null;ui();return}let {i,moved}=drag;drag=null;if(!moved&&!before){if(i>=0||id>=0)selectItem(i)}else if(mode!==2&&i>=0)refresh()}
-cv.onpointercancel=()=>drag?.paint?finishWall(true):drag=null
+// A second contact takes over the canvas until all fingers lift.
+const contacts=new Map()
+let multi=false
+function cancelGesture(){
+ contacts.clear();multi=false
+ if(drag?.guide)scene.remove(drag.guide)
+ const rebuild=drag?.moved&&(drag.wall||drag.i>=0)
+ drag=null
+ if(rebuild)refresh()
+ else draw()
+}
+function midpoint(){
+ const [a,b]=contacts.values()
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(4,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+function pinchView(a,b){
+ const f=b.d/a.d
+ if(mode===2){
+ eye.fov=clamp(eye.fov/f,35,105)
+ yaw-=(b.x-a.x)*.005;look=clamp(look-(b.y-a.y)*.005,-1.48,1.48)
+ }else{
+ // Preserve the point below the fingers as both scale and midpoint change.
+ const r=cv.getBoundingClientRect(),scale=2*cam.top/r.height,next=clamp(zoom*f,.4,16)
+ const dx=((a.x-r.left-r.width/2)-(b.x-r.left-r.width/2)*zoom/next)*scale
+ const dz=((a.y-r.top-r.height/2)-(b.y-r.top-r.height/2)*zoom/next)*scale/(mode===1?1:Math.sin(pitch))
+ const t=mode===1?0:angle
+ target.x+=dx*Math.cos(t)+dz*Math.sin(t)
+ target.z+=dz*Math.cos(t)-dx*Math.sin(t)
+ zoom=next
+ }
+ draw()
+}
+const startSingle=cv.onpointerdown,moveSingle=cv.onpointermove,endSingle=cv.onpointerup
+cv.onpointerdown=e=>{
+ cv.setPointerCapture(e.pointerId)
+ contacts.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(contacts.size===1&&!multi)return startSingle(e)
+ multi=true
+ if(drag?.guide)scene.remove(drag.guide)
+ const rebuild=drag?.moved&&(drag.wall||drag.i>=0)
+ drag=null
+ if(rebuild)refresh()
+}
+cv.onpointermove=e=>{
+ if(!contacts.has(e.pointerId))return
+ const prev=contacts.size===2?midpoint():null
+ contacts.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(prev)return pinchView(prev,midpoint())
+ if(!multi)moveSingle(e)
+}
+cv.onpointerup=e=>{
+ if(!contacts.delete(e.pointerId))return
+ if(!multi)endSingle(e)
+ if(!contacts.size)multi=false
+}
+cv.onpointercancel=cv.onlostpointercapture=e=>{if(contacts.has(e.pointerId))cancelGesture()}
+window.addEventListener('blur',cancelGesture)
+
 cv.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0013))}
-onkeydown=e=>{if(studio.open)return;if(/INPUT|SELECT/.test(e.target.tagName))return;let k=e.key.toLowerCase();keys[k]=1;if(e.ctrlKey&&k==='z'){e.preventDefault();historyMove(+e.shiftKey)}if(k==='delete'&&id>=0)edit(0)}
+onkeydown=e=>{if(studio.open)return;if(/INPUT|SELECT/.test(e.target.tagName))return;let k=e.key.toLowerCase();keys[k]=1;if(e.ctrlKey&&k==='z'){e.preventDefault();historyMove(+e.shiftKey)}if(editing&&k==='delete'&&id>=0)edit(0)}
 onkeyup=e=>keys[e.key.toLowerCase()]=0;onblur=()=>keys={}
 for(let b of pad.querySelectorAll('button')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.key]=1};b.onlostpointercapture=()=>keys[b.dataset.key]=0}
 const clothes=['#306b92','#b05f57','#478377','#7b6298','#d39940','#30486a'],scarves=['#c2a096','#f5d2b8','#364c64','#cab5d9','#8a5263','#b3c7be']
